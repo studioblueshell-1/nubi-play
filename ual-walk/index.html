@@ -13,8 +13,8 @@ function character(i,t){let s=S[i],clip=clips[formal[i]?'Walk_Formal_Loop':'Walk
  if(!i){for(let path of paths.slice(1))line(path.map(k=>p[k]));line([p[4],H,p[8]]);line([p[12],ch,p[15]]);line([H,ch,p[2],p[3]]);for(let k of [6,10])line([p[k],P(p[k].x-5,p[k].y+13),P(p[k+1].x,p[k+1].y+1)]);for(let k of [14,17])circle(p[k],5,'#1a1c20');let head=P(p[3].x,p[3].y-14);circle(head,30,'#191b1e');circle(head,25,'#fcf8ee');for(let n of [9,19])circle(P(head.x+n,head.y),2.7,'#171a1d')}
  else{let [body,arm,leg,tail]=parts[i-1],j=i-1,sw=[24,24,32,24,19][j],lw=[44,46,56,48,42][j],foot=[.30,.23,.35,.32,.20][j],hipx=[.58,.535,.62,.61,.68][j],height=[198,210,208,213,203][j],bw=height*[.74,.74,.73,.73,.76][j];
  function limb(k){let a=p[k],b=p[k+1],d=p[k+2],e=p[k+3],legWidth=lw;
- let shift=[.03,.035,.03,.045,.02][j]*legWidth;let axle=P(d.x+shift,d.y);let knee=P(b.x+shift*.88,b.y);let root=P(a.x+shift*.7,a.y);
- segment(leg,root,knee,0,.472,lw,7);segment(leg,knee,axle,.425,.876,lw,5);let roll=Math.atan2(e.y-d.y,e.x-d.x)-.50;g.save();g.translate(d.x,d.y);g.rotate(roll);g.drawImage(leg,0,leg.height*.81,leg.width,leg.height*.19,-foot*lw,-12,lw,.094*s+12);g.restore()}
+ function fit(u,v,lo,hi,px,qx,pad){let L=len(u,v);g.save();g.translate(u.x,u.y);g.rotate(ang(u,v));g.transform(1,0,(px-qx)*lw/L,1,0,0);g.drawImage(leg,0,lo*leg.height,leg.width,(hi-lo)*leg.height,-px*lw,-pad,lw,L+2*pad);g.restore()}
+ let mid=[.29,.26,.36,.34,.27][j];fit(a,b,0,.48,[.47,.4,.51,.47,.46][j],mid,6);fit(b,d,.43,.88,mid,foot,5);let roll=Math.atan2(e.y-d.y,e.x-d.x)-.50;g.save();g.translate(d.x,d.y);g.rotate(roll);g.drawImage(leg,0,leg.height*.84,leg.width,leg.height*.16,-foot*lw,-12,lw,.094*s+12);g.restore()}
  function sleeve(k,side){let a=P(H.x+side*4+Math.sin(r)*75-8+(p[k].x-ch.x)*.34,H.y-76);let b=P(p[k+1].x-4,p[k+1].y),d=p[k+2];segment(arm,a,b,0,.48,sw,7);let ext=P(d.x+(d.x-b.x)*.24,d.y+(d.y-b.y)*.24);segment(arm,b,ext,.416,1,sw,5)}
  let original=[arm,leg];[arm,leg]=dark[j];sleeve(15,1);limb(8);[arm,leg]=original;
  let skirt=[103,88,111,109,125][j],tw=[55,40,57,64,58][j],flap=.15+.29*weight+.11*weight*drift;
