@@ -252,7 +252,11 @@ const Cloth=(()=>{
  function advance(x,y,d,dt){
   const next={x:x*unit,y:y*unit};
   if(!prev||Math.abs(prev.x-next.x)>110){face=d;prev=next;chains=specs.map((s,l)=>Array.from({length:N+1},(_,i)=>{let x=next.x-d*(146-s.x+s.back*i/N),y=next.y+s.y-58+s.len*i/N*.94;return {x,y,px:x,py:y,roll:0,spin:0}}));turn=0}
-  if(face!==d){face=d;turn=.21}
+  if(face!==d){
+   const sweep=Math.max(...chains.map((a,l)=>Math.abs(a[N].x-a[0].x)/specs[l].len));
+   turn=sweep<.48?.11:.21;face=d;
+   if(sweep<.48)for(const chain of chains)for(let p of chain){p.x=2*prev.x-p.x;p.px=p.x;p.py=p.y}
+  }
   acc+=dt;
   while(acc+1e-9>=step){acc-=step;const f=Math.min(1,1-acc/dt);turn=Math.max(0,turn-step);
    for(let l=0;l<specs.length;l++){
@@ -273,6 +277,11 @@ const Cloth=(()=>{
       const wall=Math.min(i*L*.89,limit)-turn*850;
       if((r.x-p.x)*d<wall){p.x=r.x-d*wall;p.py+=.05*(p.y-p.py)}
      }
+    }
+    // Project residual strain outward after abrupt shoulder motion.
+    for(let i=1;i<=N;i++){
+      const p=a[i],q=a[i-1],x=p.x-q.x,y=p.y-q.y,k=L/(Math.hypot(x,y)||L);
+      p.x=q.x+x*k;p.y=q.y+y*k;
     }
     if(l>=3){ // Torsional springs across each strip: two edges orbit the neutral axis.
      for(let i=N;i>0;i--){let p=a[i],q=a[i-1],b=a[Math.min(N,i+1)];
