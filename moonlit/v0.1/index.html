@@ -255,7 +255,22 @@ body main #pad button[data-k=ult]{display:none!important}body main #pad button[d
 <section id="panel"><article><small id="tag">NUBI　/　05</small><h1 id="title">반격의 방</h1><p id="guide"></p><input type="hidden" id="hero" value="0"><input type="hidden" id="foe" value="boar"><input type="hidden" id="stage" value="box"><input type="hidden" id="weapon" value="0"><input type="hidden" id="finish" value="0"><input type="hidden" id="tempo" value="1"><input type="hidden" id="speed" value="1"><input type="hidden" id="windowSize" value=".23"><div id="equipment"><div id="choices"></div><figure><canvas id="preview" width="600" height="330" aria-label="선택한 장비 미리보기"></canvas><figcaption></figcaption></figure></div><div id="dock"><span id="chosen"></span><button id="exit">나가기</button><button id="start">전투 시작</button></div></article></section></div>
 <div id="pad"><div class="bank move"><div id="stick" aria-label="좌우 이동 · 위아래 사다리 · 아래로 앉기"><div id="nub"></div></div><button data-k="dive">급강하<span>V</span></button></div><div class="bank"><button data-k="skill">추적탄<span>E</span></button><button data-k="ult">필살기<span>X</span></button><button class="par" data-k="parry">패링<span>F</span></button><button data-k="dash">대시<span>Shift</span></button><button data-k="jump">점프<span>Space</span></button></div></div>
 </main>
-<section id="gate" hidden><div id="arrival"></div><button id="skip">바로 전투</button></section>
+<style>
+#gate:not([hidden]){display:block;background:#10111b;overflow:hidden;text-align:left;color:#ffebce}
+#gate .print{position:absolute;inset:0;background:linear-gradient(90deg,#0e0e19fa,#15111edb 30%,#19132029 72%),linear-gradient(#0c0d1bbd,transparent 44%,#100e1d55 60%,#10111b 88%),var(--grove) center/cover;animation:pageIn .42s ease-out both}
+#gate .chapter{position:absolute;left:7%;top:25%;animation:pageText .5s both}
+#gate .chapter small{color:#dabe91;font-size:clamp(12px,3dvh,21px);letter-spacing:.1em}
+#gate .chapter h2{color:#ffedcf;font-size:min(5vw,9dvh);line-height:1.15;letter-spacing:-.04em;font-weight:740;margin:.28em 0 .54em}
+#gate .chapter p{color:#ebe0d3;font-size:clamp(13px,3.55dvh,25px);line-height:1.6;font-weight:450;margin:0}
+#gate #traveler{position:absolute;left:73%;top:43%;width:min(36vw,68dvh);height:auto;transform:translate(-50%,-50%);filter:drop-shadow(0 6px 7px #100919ad);animation:pageIn .42s both}
+#gate #arrival{position:absolute;left:7%;bottom:10%;transform:translateY(50%);color:#dcccb6;font-size:clamp(12px,3.4dvh,21px);padding:0;letter-spacing:0;text-shadow:none}
+#gate #skip{bottom:10%;right:7%;transform:translateY(50%);background:#dcc197;color:#211b20;box-shadow:none;border:0;min-height:44px;font-size:clamp(13px,3.4dvh,21px);font-weight:700;padding:0 1.45em;border-radius:6px}
+#gate .thread{height:2px;position:absolute;bottom:20%;left:7%;width:86%;background:#d3b38838}
+#gate .thread i{display:block;background:#dabe90;height:100%;transform-origin:left;animation:stitch 3.5s linear both}
+@keyframes stitch{from{transform:scaleX(0)}to{transform:scaleX(1)}}@keyframes pageText{from{opacity:0;transform:translateY(7px)}}@keyframes pageIn{from{opacity:0}}
+@media(max-aspect-ratio:6/5){#gate .print{background:linear-gradient(#10111b 4%,#161221dc 25%,#24142744 56%,#10111b 87%),var(--grove) 65% center/auto 68% no-repeat}#gate .chapter{top:8%}#gate .chapter h2{font-size:min(10vw,7dvh)}#gate .chapter p{font-size:min(4.3vw,3.1dvh)}#gate #traveler{left:50%;top:59%;width:min(78vw,48dvh)}#gate #arrival,#gate #skip{bottom:7%;font-size:min(3.8vw,3dvh)}#gate .thread{bottom:14%}}
+@media(prefers-reduced-motion:reduce){#gate *{animation:none!important}}
+</style><section id="gate" hidden><div class="print"></div><div class="chapter"><small>꿀통멧돼지</small><h2>꿀빛 과수원</h2><p id="fieldNote"></p></div><canvas width="512" height="512" id="traveler"></canvas><div id="arrival"></div><button id="skip">바로 전투　›</button><div class="thread"><i></i></div></section>
 <style>
 #cover{position:fixed;inset:0;width:100vw;height:100dvh;max-width:none;max-height:none;border:none;padding:0;margin:0;background:#090e19;color:#ffe9ba;overflow:hidden}
 #cover[open]{display:grid;place-items:center}#cover::backdrop{background:#090e19}
@@ -305,7 +320,11 @@ function panel(m){
  $('#chosen').textContent=end?`${people[hero]} · ${clock()} · 적중 ${stats.hits}회 · 필살기 ${stats.ult}회`:people[hero]+'　/　꿀통멧돼지';
  $('#start').textContent={intro:'문 열기',pause:'계속하기',win:'다시 플레이',lose:'재도전'}[m];
 }
-function enter(){audio();panel('door');gate.hidden=false;$('#arrival').textContent=people[hero]+'  ·  꿀빛 과수원';gate.style.setProperty('--face',`url(${portraits[hero]})`);entryTimer=setTimeout(cross,1650)}
+let noteNo=0;
+function enter(){audio();panel('door');gate.style.setProperty('--grove',`url(${orchard.src})`);const ctx=$('#traveler').getContext('2d');ctx.clearRect(0,0,512,512);ctx.drawImage(sheets[hero],0,0,512,512,registration[hero][0],0,512,512);gate.hidden=false;
+ $('#arrival').textContent=people[hero]+'　·　'+guns[gun][0];
+ $('#fieldNote').innerHTML=['멧돼지가 앞발로 땅을 긁으면<br>곧장 달려들어요.','공중에서 한 번 더 뛰면<br>더 높은 가지에 닿을 수 있어요.','게이지가 가득 차면 유도탄 버튼이<br>필살기 버튼으로 바뀌어요.'][noteNo++%3];
+ entryTimer=setTimeout(cross,3500)}
 function cross(){if(mode!=='door')return;clearTimeout(entryTimer);gate.hidden=true;begin()}
 $('#skip').onclick=cross;
 function leave(){if(mode==='intro'){openCast();return}attempt=0;fresh();panel('intro')}
